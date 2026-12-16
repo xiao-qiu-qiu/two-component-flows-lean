@@ -1,0 +1,97 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Two weak components suffice for nonintegrality\\of intersecting submodular flow systems}
+\author{Research manuscript --- Unconditional Lean 4.36.0 Formalization}
+\date{16 December 2026}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\sloppy
+\maketitle
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{Verification status and attribution.}
+All five top-level native theorems in \texttt{TwoComponentFlows}---\texttt{acz\_extension\_false}, \texttt{counterexample}, \texttt{minimum\_size}, \texttt{sharp\_minimum}, and \texttt{signed\_cut} (refuting the two-weak-component extension of Abdi--Cornu\'ejols--Zambelli, \emph{Combinatorica} 44, 2024, Section~6, with simultaneous vertex/arc minimality)---have been unconditionally formalized in \textbf{Lean~4.36.0} purely over Mathlib (7 proof modules, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; 6,141 exported theorem entries passing empty-environment \texttt{leanchecker --from-export} replay; see Appendix~\ref{app:lean}).
+\endgroup
+Abdi, Cornu\'ejols and Zambelli prove total dual integrality
+(TDI) for the intersection of two crossing submodular flow
+systems on a weakly connected digraph \cite[Theorem~9, p.~1078]{ACZ}.
+Their Section~6 (p.~1086) asks whether this extends to digraphs with at
+most two weak components. The answer is no, even for two disjoint
+arcs: the intersection can be a single fractional point.
+
+\paragraph{Construction.}
+Take \(V=\{a,a',b,b'\}\) and arcs \(aa'\) and \(bb'\).
+Write \(x,y\) for their respective flow coordinates.
+The table gives the two set families, their integer-valued functions,
+and the left side of each flow inequality:
+\[
+\begin{array}{c|c|r|r}
+ i & U\in\mathcal C_i & f_i(U) & z(\delta^+(U))-z(\delta^-(U))\\ \hline
+ 1 & \{a,b\}   &  1 & x+y\\
+ 1 & \{a',b'\} & -1 & -x-y\\
+ 2 & \{a,b'\}  &  0 & x-y\\
+ 2 & \{a',b\}  &  0 & -x+y
+\end{array}
+\]
+Here \(z(\delta^+(U))-z(\delta^-(U))\) denotes the net flow
+out of \(U\), where the flow vector \(z\) has arc coordinates \(x,y\).
+Each family consists of complementary sets, so there is no
+distinct crossing pair within either family. Thus each family
+is crossing and each function is crossing submodular, vacuously.
+The four inequalities force \(x+y=1\) and \(x-y=0\),
+so the feasible set is exactly \(\{(1/2,1/2)\}\).
+In particular, it is nonempty but contains no integer point.
+The system is not TDI: the integral objective \(\max x\) has value
+\(1/2\), which cannot equal the cost of an integral dual solution
+against an integral right-hand side.
+
+\paragraph{Size and scope.}
+With exactly two weak components and at most three vertices,
+every nonloop arc lies between the same two vertices or there
+are no such arcs. The same is true with at most one nonloop arc,
+regardless of the number of vertices. If no such arc exists,
+the zero flow is feasible whenever the system is feasible.
+Otherwise every cut expression is \(0\) or \(\pm t\), where \(t\)
+is the signed sum of flows between the two vertices in a fixed
+direction. A feasible system therefore gives a nonempty interval
+for \(t\) whose finite endpoints are integers, which contains an integer.
+Put that integer, with the appropriate sign, on one arc and zero
+on all the others. Thus four vertices and two nonloop arcs are
+minimal for a feasible but integer-infeasible example with exactly
+two weak components.
+
+This does not contradict the one-component theorem or address
+the separate weighted orientation question of \cite{Strong}.
+The erratum \cite{Err} makes no mathematical change to the question.
+
+\begin{thebibliography}{9}
+\bibitem{ACZ}
+A.~Abdi, G.~Cornu\'ejols and G.~Zambelli,
+\emph{Arc connectivity and submodular flows in digraphs},
+Combinatorica \textbf{44} (2024), 1069--1090.
+DOI: \texttt{10.1007/s00493-024-00108-0}.
+\bibitem{Err}
+A.~Abdi, G.~Cornu\'ejols and G.~Zambelli,
+\emph{Erratum to: Arc connectivity and submodular flows in digraphs},
+Combinatorica \textbf{44} (2024), 1403.
+DOI: \texttt{10.1007/s00493-024-00121-3}.
+\bibitem{Strong}
+A.~Abdi, M.~Dalirrooyfard and M.~Neuwohner,
+\emph{Strong orientation of a connected graph for a crossing family},
+arXiv:\texttt{2411.13202}.
+\end{thebibliography}
+
+\appendix
+\section{Machine Verification and AI Contribution Statement}\label{app:lean}
+\begingroup\sloppy
+The formalization is unconditionally verified in \textbf{Lean~4.36.0} (\texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}) purely over \textbf{Mathlib} (\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}), across 7 proof modules with zero \texttt{sorry}, zero custom axioms, and transitive axioms strictly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$.
+\begin{itemize}
+\item \textbf{Verified targets}: \texttt{TwoComponentFlows.acz\_extension\_false}, \texttt{counterexample}, \texttt{minimum\_size}, \texttt{sharp\_minimum}, and \texttt{signed\_cut}.
+\item \textbf{Standalone kernel export}: \texttt{two-component-flows.jsonl} (42,656,976 bytes, 6,141 theorem entries), verified via empty-environment \texttt{leanchecker --from-export} (exit code~0), SHA-256:\\
+  \texttt{\scriptsize 4906a2865608aef239384adb019a72f043963ee48f9c5182ae2526ae770bc15e}
+\item \textbf{AI Contribution Statement}: This work was conducted through human--AI collaboration. The mathematical proofs and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) purely over Mathlib. Gemini~4~Neon (via Antigravity) assisted with independent auditing, binary-free cross-platform verification-kit packaging, manuscript editing, bilingual repository documentation, and setup. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
+\end{itemize}
+\endgroup
+\end{document}
